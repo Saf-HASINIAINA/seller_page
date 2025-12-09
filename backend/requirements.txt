@@ -5,16 +5,15 @@ fastapi==0.104.1
 uvicorn[standard]==0.24.0
 
 # ===============================
-# Supabase stack compatible
+# Supabase stack compatible - TOUTES LES MÊMES VERSIONS
 # ===============================
-supabase==2.25.0
-supabase-auth==2.25.0
-supabase-functions==2.25.0
-gotrue==2.9.1
-postgrest==2.25.0
-storage3==0.7.0
-supafunc==0.6.0
-httpx==0.27.0  # version compatible avec tout le stack Supabase
+supabase==2.3.1  # Version plus stable et compatible
+supabase-py==2.3.1  # Alternative officielle
+httpx==0.27.0
+postgrest-py==0.10.7  # Version compatible avec supabase 2.3.1
+gotrue==1.3.0  # Version compatible
+realtime==1.2.0  # Si vous avez besoin de websockets
+storage3==0.7.0  # Gardez cette version
 
 # ===============================
 # Base de données
@@ -36,3 +35,10 @@ python-dotenv==1.0.0
 python-multipart==0.0.6
 python-jose[cryptography]==3.3.0
 passlib[bcrypt]==1.7.4
+
+# ===============================
+# Dépendances système
+# ===============================
+setuptools==68.2.2
+wheel==0.41.3
+pip==23.3.1
