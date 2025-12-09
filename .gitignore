@@ -1,0 +1,37 @@
+# Python virtual environment
+backend/venv/
+
+# Python cache
+**/__pycache__/
+*.pyc
+
+# Environment variables
+.env
+backend/.env
+
+# Logs
+logs/
+backend/logs/
+*.log
+
+# Render/Deploy
+render.yaml
+
+# VSCode
+.vscode/
+
+# Flutter project
+flutter_application_1/build/
+flutter_application_1/.dart_tool/
+flutter_application_1/.flutter-plugins
+flutter_application_1/.flutter-plugins-dependencies
+flutter_application_1/.metadata
+flutter_application_1/pubspec.lock
+flutter_application_1/ios/Flutter/.last_build_id
+flutter_application_1/android/.gradle
+flutter_application_1/android/app/.cxx
+flutter_application_1/android/app/build/
+flutter_application_1/macos/Flutter/ephemeral/
+flutter_application_1/linux/flutter/ephemeral/
+flutter_application_1/windows/flutter/ephemeral/
+flutter_application_1/web/
