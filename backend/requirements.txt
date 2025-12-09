@@ -1,0 +1,38 @@
+# ===============================
+# FastAPI & Uvicorn
+# ===============================
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+
+# ===============================
+# Supabase stack compatible
+# ===============================
+supabase==2.25.0
+supabase-auth==2.25.0
+supabase-functions==2.25.0
+gotrue==2.9.1
+postgrest==2.25.0
+storage3==0.7.0
+supafunc==0.6.0
+httpx==0.27.0  # version compatible avec tout le stack Supabase
+
+# ===============================
+# Base de données
+# ===============================
+asyncpg==0.29.0
+sqlalchemy==2.0.23
+psycopg2-binary==2.9.9
+
+# ===============================
+# Pydantic & Settings
+# ===============================
+pydantic==2.5.0
+pydantic-settings==2.1.0
+
+# ===============================
+# Autres
+# ===============================
+python-dotenv==1.0.0
+python-multipart==0.0.6
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4

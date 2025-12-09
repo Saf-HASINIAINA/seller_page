@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Facebook Login avec Pages</title>
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f0f2f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 500px;
+      background: #fff;
+      padding: 30px;
+      border-radius: 14px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #1877f2;
+      font-size: 26px;
+    }
+    
+    .btn {
+      width: 100%;
+      background: #1877f2;
+      color: #fff;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 18px;
+      border: none;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: 0.2s;
+    }
+
+    .btn:hover {
+      background: #145bcc;
+    }
+    
+    .btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+    
+    .btn-secondary {
+      background: #42b72a;
+    }
+    
+    .btn-secondary:hover {
+      background: #36a420;
+    }
+    
+    .btn-danger {
+      background: #dc3545;
+    }
+    
+    .btn-danger:hover {
+      background: #c82333;
+    }
+
+    .output {
+      margin-top: 20px;
+      background: #f7f7f7;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      word-wrap: break-word;
+      display: none;
+    }
+    
+    .pages-container {
+      margin-top: 20px;
+      max-height: 300px;
+      overflow-y: auto;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 10px;
+      display: none;
+    }
+    
+    .page-item {
+      padding: 10px;
+      border-bottom: 1px solid #eee;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    
+    .page-item:hover {
+      background: #f0f2f5;
+    }
+    
+    .page-item.selected {
+      background: #1877f2;
+      color: white;
+    }
+    
+    .page-item:last-child {
+      border-bottom: none;
+    }
+    
+    .page-name {
+      font-weight: bold;
+    }
+    
+    .page-id {
+      font-size: 12px;
+      color: #666;
+    }
+    
+    .selected-page {
+      margin-top: 20px;
+      padding: 15px;
+      background: #e8f4fd;
+      border-radius: 8px;
+      border: 1px solid #b3d7ff;
+      display: none;
+    }
+    
+    .data-box {
+      margin-top: 20px;
+      padding: 15px;
+      background: #28a74510;
+      border-radius: 8px;
+      border: 1px solid #28a745;
+      display: none;
+    }
+    
+    .sdk-status {
+      margin-top: 10px;
+      padding: 8px;
+      border-radius: 5px;
+      font-size: 12px;
+      text-align: center;
+    }
+    
+    .sdk-loading {
+      background: #fff3cd;
+      color: #856404;
+      border: 1px solid #ffeaa7;
+    }
+    
+    .sdk-ready {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+    
+    .sdk-error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    @media (max-width: 500px) {
+      .container {
+        padding: 20px;
+      }
+      h2 {
+        font-size: 22px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h2>Connexion Facebook avec Pages</h2>
+    
+    <!-- État du SDK -->
+    <div id="sdkStatus" class="sdk-status sdk-loading">
+      ⏳ Chargement du SDK Facebook...
+    </div>
+    
+    <!-- Étape 1: Connexion Facebook -->
+    <div id="step1">
+      <button id="fbLoginBtn" class="btn" disabled>
+        <span id="btnText">Chargement du SDK...</span>
+      </button>
+      <div id="loginOutput" class="output"></div>
+    </div>
+    
+    <!-- Étape 2: Sélection de la page -->
+    <div id="step2" style="display: none;">
+      <h3>Sélectionnez une page :</h3>
+      <div id="pagesList" class="pages-container"></div>
+      <div id="loader2" style="display:none;text-align:center;margin:20px 0;">Chargement des pages...</div>
+      <button id="selectPageBtn" class="btn btn-secondary" style="display: none; margin-top: 15px;">
+        Sélectionner cette page
+      </button>
+      <button id="logoutBtn" class="btn btn-danger" style="margin-top: 10px;">
+        Recommencer
+      </button>
+    </div>
+  </div>
+
+  <!-- Facebook SDK -->
+  <script>
+    // Variables globales
+    let userAccessToken = null;
+    let selectedPage = null;
+    let userPages = [];
+    let isLoading = false;
+    let sdkLoaded = false;
+
+    // Mettre à jour l'état du SDK
+    function updateSDKStatus(status, message) {
+      const statusEl = document.getElementById('sdkStatus');
+      const loginBtn = document.getElementById('fbLoginBtn');
+      const btnText = document.getElementById('btnText');
+      
+      statusEl.className = `sdk-status sdk-${status}`;
+      statusEl.innerHTML = message;
+      
+      if (status === 'ready') {
+        sdkLoaded = true;
+        loginBtn.disabled = false;
+        btnText.textContent = 'Se connecter avec Facebook';
+      } else if (status === 'error') {
+        loginBtn.disabled = true;
+        btnText.textContent = 'SDK non disponible';
+      }
+    }
+
+    // Fonctions utilitaires
+    function setLoading(loading) {
+      isLoading = loading;
+      const loginBtn = document.getElementById('fbLoginBtn');
+      const btnText = document.getElementById('btnText');
+      
+      if (loginBtn) {
+        loginBtn.disabled = loading || !sdkLoaded;
+        btnText.textContent = loading ? 'Connexion en cours...' : 'Se connecter avec Facebook';
+      }
+    }
+
+    function showOutput(text, isError = false) {
+      console.log(text);
+      const box = document.getElementById('loginOutput');
+      if (box) {
+        box.style.display = 'block';
+        box.innerText = text;
+        box.style.color = isError ? '#dc3545' : '#28a745';
+      }
+    }
+
+    function showStep(step) {
+      document.getElementById('step1').style.display = step === 1 ? 'block' : 'none';
+      document.getElementById('step2').style.display = step === 2 ? 'block' : 'none';
+    }
+
+    // 1. Charger le SDK Facebook
+    (function(d, s, id) {
+      var js, fjs = d.getElementsByTagName(s)[0];
+      if (d.getElementById(id)) {
+        updateSDKStatus('ready', '✅ SDK Facebook déjà chargé');
+        return;
+      }
+      js = d.createElement(s); js.id = id;
+      js.src = "https://connect.facebook.net/fr_FR/sdk.js";
+      js.onload = function() {
+        console.log('SDK Facebook chargé avec succès');
+      };
+      js.onerror = function() {
+        console.error('Erreur de chargement du SDK Facebook');
+        updateSDKStatus('error', '❌ Erreur de chargement du SDK Facebook');
+      };
+      fjs.parentNode.insertBefore(js, fjs);
+    }(document, 'script', 'facebook-jssdk'));
+
+    // 2. Initialiser le SDK
+    window.fbAsyncInit = function() {
+      console.log('Initialisation du SDK Facebook...');
+      
+      try {
+        FB.init({
+          appId: "1820629801958986",
+          cookie: true,
+          xfbml: false,
+          version: "v20.0",
+          status: false
+        });
+        
+        console.log('✅ SDK Facebook initialisé avec succès');
+        updateSDKStatus('ready', '✅ SDK Facebook prêt');
+        
+        // Vérifier si déjà connecté
+        checkLoginStatus();
+        
+      } catch (error) {
+        console.error('Erreur d\'initialisation FB.init:', error);
+        updateSDKStatus('error', '❌ Erreur d\'initialisation: ' + error.message);
+      }
+    };
+
+    // Vérifier le statut de connexion
+    function checkLoginStatus() {
+      console.log('Vérification du statut de connexion...');
+      FB.getLoginStatus(function(response) {
+        console.log('Statut Facebook:', response.status);
+        if (response.status === 'connected') {
+          userAccessToken = response.authResponse.accessToken;
+          showOutput('✅ Déjà connecté à Facebook');
+          setLoading(false);
+          getUserPages(userAccessToken);
+        } else {
+          showOutput('Prêt à se connecter');
+          setLoading(false);
+        }
+      }, true);
+    }
+
+    // Connexion Facebook
+    document.getElementById("fbLoginBtn").onclick = function () {
+      if (isLoading || !sdkLoaded) return;
+      
+      setLoading(true);
+      showOutput("Connexion à Facebook en cours...");
+
+      FB.login(
+        function (response) {
+          if (response.authResponse) {
+            userAccessToken = response.authResponse.accessToken;
+            
+            // affichage
+            showOutput("✅ Connexion réussie !");
+            
+            // récupérer pages Facebook
+            getUserPages(userAccessToken);
+            
+          } else {
+            showOutput("❌ Connexion annulée ou échouée", true);
+            setLoading(false);
+          }
+        },
+        {
+          scope: "pages_show_list,pages_read_engagement,pages_manage_metadata,business_management",
+          return_scopes: true,
+          auth_type: 'rerequest'
+        }
+      );
+    };
+
+    // Récupérer les pages Facebook
+    function getUserPages(accessToken) {
+      showOutput('Récupération de vos pages Facebook...');
+      document.getElementById('loader2').style.display = 'block';
+      
+      FB.api("/me/accounts", { 
+        fields: 'id,name,access_token,category,tasks',
+        access_token: accessToken
+      }, function (res) {
+        document.getElementById('loader2').style.display = 'none';
+        
+        if (res.error) {
+          console.error('Erreur FB.api:', res.error);
+          showOutput('❌ Erreur: ' + res.error.message, true);
+          setLoading(false);
+          return;
+        }
+        
+        userPages = res.data || [];
+        
+        if (userPages.length === 0) {
+          showOutput('Aucune page Facebook trouvée sur ce compte.', true);
+          setLoading(false);
+          return;
+        }
+        
+        showOutput(`✅ ${userPages.length} page(s) trouvée(s) !`);
+        setLoading(false);
+        
+        // SIMPLIFICATION : Envoyer TOUTES les pages directement à Flutter
+        // Pas besoin de sélection manuelle
+        sendAllPagesToFlutter();
+      });
+    };
+
+    // Envoyer toutes les pages directement à Flutter
+    function sendAllPagesToFlutter() {
+      if (!userAccessToken || userPages.length === 0) return;
+      
+      // Préparer les données
+      const pageData = {
+        token: userAccessToken,
+        pages: userPages.map(page => ({
+          id: page.id.toString(),
+          name: page.name || 'Sans nom',
+          access_token: page.access_token || userAccessToken,
+          category: page.category || '',
+          tasks: page.tasks || []
+        })),
+        timestamp: new Date().toISOString(),
+        user_has_pages: userPages.length
+      };
+      
+      // Envoyer vers Flutter
+      sendToFlutter(pageData);
+      
+      // Afficher confirmation
+      showOutput(`✅ ${userPages.length} page(s) envoyée(s) à l'application`);
+    }
+
+    // Envoyer les données vers Flutter
+    function sendToFlutter(data) {
+      if (window.FlutterChannel) {
+        FlutterChannel.postMessage(JSON.stringify(data));
+        console.log('✅ Données envoyées vers Flutter:', data);
+        
+        // Attendre 2 secondes et afficher un message de succès
+        setTimeout(() => {
+          showOutput('✅ Données enregistrées avec succès ! Vous pouvez fermer cette page.');
+        }, 1000);
+      } else {
+        console.error('❌ Canal Flutter non disponible');
+        showOutput('❌ Canal Flutter non disponible', true);
+      }
+    }
+
+    // Recommencer
+    document.getElementById('logoutBtn').onclick = function() {
+      FB.logout(function(response) {
+        userAccessToken = null;
+        selectedPage = null;
+        userPages = [];
+        
+        // Réinitialiser l'interface
+        showStep(1);
+        document.getElementById('pagesList').innerHTML = '';
+        document.getElementById('pagesList').style.display = 'none';
+        document.getElementById('loginOutput').style.display = 'none';
+        
+        showOutput('Déconnexion réussie');
+      });
+    };
+
+  </script>
+</body>
+</html>

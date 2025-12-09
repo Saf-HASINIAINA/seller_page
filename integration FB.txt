@@ -1,0 +1,15 @@
+[WebView Facebook Login]
+        ↓
+[Données Facebook] → JSON
+        ↓
+[Flutter] → Formatage pour FastAPI
+        ↓
+[POST /api/seller/pages/save] → FastAPI
+        ↓
+[PageCRUD.process_facebook_data()] → Traitement
+        ↓
+[Supabase] → Insertion dans facebook_pages
+        ↓
+[Retour succès/erreur] → Flutter
+        ↓
+[Affichage résultat] → Interface utilisateur

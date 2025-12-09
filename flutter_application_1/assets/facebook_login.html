@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Facebook Login avec Pages</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', 'Arial', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #f0f2f5 0%, #e3e7eb 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 500px;
+      background: #fff;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 25px;
+      color: #1877f2;
+      font-size: 28px;
+      font-weight: 700;
+      position: relative;
+      padding-bottom: 15px;
+    }
+
+    h2:after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60px;
+      height: 4px;
+      background: linear-gradient(90deg, #1877f2, #42b72a);
+      border-radius: 2px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 16px;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      margin-top: 12px;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn:disabled {
+      background: #e4e6eb;
+      color: #bcc0c4;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #1877f2, #0d5fd6);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #0d5fd6, #0a4db8);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #42b72a, #36a420);
+      color: #fff;
+    }
+
+    .btn-success:hover {
+      background: linear-gradient(135deg, #36a420, #2d8f1c);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #dc3545, #c82333);
+      color: #fff;
+    }
+
+    .btn-danger:hover {
+      background: linear-gradient(135deg, #c82333, #b21f2d);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, #6c757d, #5a6268);
+      color: #fff;
+    }
+
+    .btn-secondary:hover {
+      background: linear-gradient(135deg, #5a6268, #484e53);
+    }
+
+    .output {
+      margin-top: 20px;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      word-wrap: break-word;
+      display: none;
+      border-left: 4px solid #1877f2;
+      background: #f8f9fa;
+    }
+
+    .output.success {
+      border-left-color: #42b72a;
+      background: #f0fff4;
+      color: #155724;
+    }
+
+    .output.error {
+      border-left-color: #dc3545;
+      background: #fff5f5;
+      color: #721c24;
+    }
+
+    .pages-container {
+      margin-top: 20px;
+      max-height: 350px;
+      overflow-y: auto;
+      border: 2px solid #e4e6eb;
+      border-radius: 12px;
+      padding: 0;
+      display: none;
+      background: #fafbfc;
+    }
+
+    .page-item {
+      padding: 16px;
+      border-bottom: 1px solid #e4e6eb;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .page-item:hover {
+      background: #f0f2f5;
+    }
+
+    .page-item.selected {
+      background: linear-gradient(135deg, #e7f3ff, #d4e6ff);
+      border-left: 4px solid #1877f2;
+    }
+
+    .page-item:last-child {
+      border-bottom: none;
+    }
+
+    .page-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #1877f2, #0d5fd6);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    .page-info {
+      flex: 1;
+    }
+
+    .page-name {
+      font-weight: 600;
+      font-size: 16px;
+      color: #1c1e21;
+      margin-bottom: 4px;
+    }
+
+    .page-details {
+      font-size: 12px;
+      color: #65676b;
+    }
+
+    .selected-page {
+      margin-top: 25px;
+      padding: 20px;
+      background: linear-gradient(135deg, #e8f4fd, #d4e6ff);
+      border-radius: 12px;
+      border: 2px solid #b3d7ff;
+      display: none;
+    }
+
+    .selected-page h4 {
+      color: #1877f2;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sdk-status {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .sdk-loading {
+      background: #fff3cd;
+      color: #856404;
+      border: 2px solid #ffeaa7;
+    }
+
+    .sdk-ready {
+      background: #d4edda;
+      color: #155724;
+      border: 2px solid #c3e6cb;
+    }
+
+    .sdk-error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 2px solid #f5c6cb;
+    }
+
+    .loader {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #1877f2;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    .success-animation {
+      animation: successPulse 1.5s ease-in-out;
+    }
+
+    @keyframes successPulse {
+      0% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.05);
+      }
+
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    .button-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .button-group .btn {
+      flex: 1;
+      margin-top: 0;
+    }
+
+    @media (max-width: 500px) {
+      .container {
+        padding: 20px;
+      }
+
+      h2 {
+        font-size: 24px;
+      }
+
+      .btn {
+        padding: 14px;
+        font-size: 16px;
+      }
+
+      .button-group {
+        flex-direction: column;
+        gap: 8px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h2>Connexion Facebook avec Pages</h2>
+
+    <!-- État du SDK -->
+    <div id="sdkStatus" class="sdk-status sdk-loading">
+      <span class="loader"></span>
+      <span>Chargement du SDK Facebook...</span>
+    </div>
+
+    <!-- Étape 1: Connexion Facebook -->
+    <div id="step1">
+      <button id="fbLoginBtn" class="btn btn-primary" disabled>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <path
+            d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+        </svg>
+        <span id="btnText">Chargement du SDK...</span>
+      </button>
+      <div id="loginOutput" class="output"></div>
+    </div>
+
+    <!-- Étape 2: Sélection de la page -->
+    <div id="step2" style="display: none;">
+      <h3>Sélectionnez une page :</h3>
+      <div id="pagesList" class="pages-container"></div>
+      <div id="loader2" style="display:none;text-align:center;margin:20px 0;padding:20px;">
+        <div class="loader" style="margin:0 auto 15px;"></div>
+        <div>Chargement de vos pages Facebook...</div>
+      </div>
+
+      <!-- Boutons d'action -->
+      <div class="button-group">
+        <button id="selectPageBtn" class="btn btn-success" style="display: none;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+          </svg>
+          Enregistrer cette page
+        </button>
+
+        <button id="logoutBtn" class="btn btn-danger">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path
+              d="M13 3h-2v10h2V3zm4.83 2.17l-1.42 1.42C17.99 7.86 19 9.81 19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7c0-2.19 1.01-4.14 2.58-5.42L6.17 5.17C4.23 6.82 3 9.26 3 12c0 4.97 4.03 9 9 9s9-4.03 9-9c0-2.74-1.23-5.18-3.17-6.83z" />
+          </svg>
+          Recommencer
+        </button>
+      </div>
+    </div>
+
+    <!-- Message de succès -->
+    <div id="successMessage" style="display:none; text-align:center; padding:30px;">
+      <div style="font-size:60px; color:#42b72a; margin-bottom:20px;">✅</div>
+      <h3 style="color:#155724; margin-bottom:15px;">Page enregistrée avec succès !</h3>
+      <p style="color:#666; margin-bottom:25px;">
+        La page a été sauvegardée dans la base de données.<br>
+        Redirection vers la connexion dans <span id="countdown">3</span> secondes...
+      </p>
+      <button id="returnBtn" class="btn btn-primary">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
+        </svg>
+        Retour à la connexion
+      </button>
+    </div>
+  </div>
+
+  <!-- Facebook SDK -->
+  <script>
+    // Variables globales
+    let userAccessToken = null;
+    let selectedPage = null;
+    let userPages = [];
+    let userInfo = null;
+    let isLoading = false;
+    let sdkLoaded = false;
+    let countdownTimer = null;
+    let countdownValue = 3;
+
+    // Mettre à jour l'état du SDK
+    function updateSDKStatus(status, message) {
+      const statusEl = document.getElementById('sdkStatus');
+      const loginBtn = document.getElementById('fbLoginBtn');
+      const btnText = document.getElementById('btnText');
+
+      statusEl.className = `sdk-status sdk-${status}`;
+      statusEl.innerHTML = status === 'loading'
+        ? `<span class="loader"></span><span>${message}</span>`
+        : `<span>${message}</span>`;
+
+      if (status === 'ready') {
+        sdkLoaded = true;
+        loginBtn.disabled = false;
+        btnText.textContent = 'Se connecter avec Facebook';
+        statusEl.innerHTML = '<span>✅ SDK Facebook prêt</span>';
+      } else if (status === 'error') {
+        loginBtn.disabled = true;
+        btnText.textContent = 'SDK non disponible';
+      }
+    }
+
+    // Fonctions utilitaires
+    function setLoading(loading) {
+      isLoading = loading;
+      const loginBtn = document.getElementById('fbLoginBtn');
+      const btnText = document.getElementById('btnText');
+      const loader = document.getElementById('loader2');
+
+      if (loginBtn) {
+        loginBtn.disabled = loading || !sdkLoaded;
+        btnText.textContent = loading ? 'Connexion en cours...' : 'Se connecter avec Facebook';
+        if (loading) {
+          loginBtn.innerHTML = `<span class="loader" style="border-top-color:white;"></span><span>${btnText.textContent}</span>`;
+        } else {
+          loginBtn.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+          </svg><span>${btnText.textContent}</span>`;
+        }
+      }
+      if (loader) {
+        loader.style.display = loading ? 'block' : 'none';
+      }
+    }
+
+    function showOutput(text, isError = false) {
+      console.log(text);
+      const box = document.getElementById('loginOutput');
+      if (box) {
+        box.style.display = 'block';
+        box.innerText = text;
+        box.className = `output ${isError ? 'error' : 'success'}`;
+
+        // Auto-hide après 5 secondes pour les succès
+        if (!isError) {
+          setTimeout(() => {
+            box.style.display = 'none';
+          }, 5000);
+        }
+      }
+    }
+
+    function showStep(step) {
+      document.getElementById('step1').style.display = step === 1 ? 'block' : 'none';
+      document.getElementById('step2').style.display = step === 2 ? 'block' : 'none';
+      document.getElementById('successMessage').style.display = step === 3 ? 'block' : 'none';
+    }
+
+    // 1. Charger le SDK Facebook
+    (function (d, s, id) {
+      var js, fjs = d.getElementsByTagName(s)[0];
+      if (d.getElementById(id)) {
+        updateSDKStatus('ready', '✅ SDK Facebook déjà chargé');
+        return;
+      }
+      js = d.createElement(s); js.id = id;
+      js.src = "https://connect.facebook.net/fr_FR/sdk.js";
+      js.onload = function () {
+        console.log('SDK Facebook chargé avec succès');
+      };
+      js.onerror = function () {
+        console.error('Erreur de chargement du SDK Facebook');
+        updateSDKStatus('error', '❌ Erreur de chargement du SDK Facebook');
+      };
+      fjs.parentNode.insertBefore(js, fjs);
+    }(document, 'script', 'facebook-jssdk'));
+
+    // 2. Initialiser le SDK
+    window.fbAsyncInit = function () {
+      console.log('Initialisation du SDK Facebook...');
+
+      try {
+        FB.init({
+          appId: "1820629801958986",
+          cookie: true,
+          xfbml: false,
+          version: "v20.0",
+          status: false
+        });
+
+        console.log('✅ SDK Facebook initialisé avec succès');
+        updateSDKStatus('ready', '✅ SDK Facebook prêt');
+
+        // Vérifier si déjà connecté
+        checkLoginStatus();
+
+      } catch (error) {
+        console.error('Erreur d\'initialisation FB.init:', error);
+        updateSDKStatus('error', '❌ Erreur d\'initialisation: ' + error.message);
+      }
+    };
+
+    // Fonction pour récupérer les infos du propriétaire
+    function getUserProfileInfo(accessToken) {
+      return new Promise((resolve, reject) => {
+        FB.api('/me', {
+          fields: 'id,name',
+          access_token: accessToken
+        }, function (res) {
+          if (res.error) {
+            reject(res.error);
+          } else {
+            resolve({
+              user_id: res.id,
+              user_name: res.name
+            });
+          }
+        });
+      });
+    }
+
+    // Vérifier le statut de connexion
+    function checkLoginStatus() {
+      console.log('Vérification du statut de connexion...');
+      FB.getLoginStatus(function (response) {
+        console.log('Statut Facebook:', response.status);
+        if (response.status === 'connected') {
+          userAccessToken = response.authResponse.accessToken;
+          showOutput('✅ Déjà connecté à Facebook');
+          setLoading(false);
+          getUserPages(userAccessToken);
+        } else {
+          showOutput('Prêt à se connecter');
+          setLoading(false);
+        }
+      }, true);
+    }
+
+    // Connexion Facebook
+    document.getElementById("fbLoginBtn").onclick = function () {
+      if (isLoading || !sdkLoaded) return;
+
+      setLoading(true);
+      showOutput("Connexion à Facebook en cours...");
+
+      FB.login(
+        function (response) {
+          if (response.authResponse) {
+            userAccessToken = response.authResponse.accessToken;
+
+            showOutput("✅ Connexion réussie !");
+
+            // Récupérer pages Facebook
+            getUserPages(userAccessToken);
+
+          } else {
+            showOutput("❌ Connexion annulée ou échouée", true);
+            setLoading(false);
+          }
+        },
+        {
+          scope: "pages_show_list,pages_read_engagement,pages_manage_metadata,business_management",
+          return_scopes: true,
+          auth_type: 'rerequest'
+        }
+      );
+    };
+
+    // Récupérer les pages Facebook avec infos du propriétaire
+    async function getUserPages(accessToken) {
+      showOutput('Récupération de vos pages Facebook...');
+      document.getElementById('loader2').style.display = 'block';
+
+      try {
+        // 1. Récupérer les infos du propriétaire
+        userInfo = await getUserProfileInfo(accessToken);
+        console.log('✅ Infos utilisateur:', userInfo);
+
+        // 2. Récupérer les pages
+        FB.api("/me/accounts", {
+          fields: 'id,name,access_token,category,tasks',
+          access_token: accessToken
+        }, function (res) {
+          document.getElementById('loader2').style.display = 'none';
+
+          if (res.error) {
+            console.error('Erreur FB.api:', res.error);
+            showOutput('❌ Erreur: ' + res.error.message, true);
+            setLoading(false);
+            return;
+          }
+
+          userPages = res.data || [];
+
+          if (userPages.length === 0) {
+            showOutput('Aucune page Facebook trouvée sur ce compte.', true);
+            setLoading(false);
+            return;
+          }
+
+          showOutput(`✅ ${userPages.length} page(s) trouvée(s) pour ${userInfo.user_name} !`);
+          setLoading(false);
+          showStep(2);
+          displayPagesList(userPages, userInfo);
+        });
+
+      } catch (error) {
+        document.getElementById('loader2').style.display = 'none';
+        console.error('Erreur récupération infos utilisateur:', error);
+        showOutput('❌ Erreur récupération profil: ' + error.message, true);
+        setLoading(false);
+      }
+    };
+
+    // Afficher la liste des pages avec infos du propriétaire
+    function displayPagesList(pages, userInfo) {
+      const pagesList = document.getElementById('pagesList');
+      pagesList.innerHTML = '';
+      pagesList.style.display = 'block';
+
+      // Afficher l'info du propriétaire
+      const ownerInfo = document.createElement('div');
+      ownerInfo.className = 'owner-info';
+      ownerInfo.style.cssText = `
+        padding: 15px;
+        background: linear-gradient(135deg, #f0f8ff, #e1f5fe);
+        border-radius: 10px;
+        margin-bottom: 15px;
+        border-left: 4px solid #1877f2;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      `;
+      ownerInfo.innerHTML = `
+        <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #1877f2, #0d5fd6); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">
+          ${userInfo.user_name?.charAt(0).toUpperCase() || 'U'}
+        </div>
+        <div>
+          <div style="font-weight: 600; color: #1c1e21;">${userInfo.user_name || 'Utilisateur'}</div>
+          <div style="font-size: 12px; color: #65676b;">ID: ${userInfo.user_id} (Propriétaire)</div>
+        </div>
+      `;
+      pagesList.appendChild(ownerInfo);
+
+      pages.forEach((page, index) => {
+        const pageItem = document.createElement('div');
+        pageItem.className = 'page-item';
+        pageItem.innerHTML = `
+          <div class="page-icon">${page.name.charAt(0).toUpperCase()}</div>
+          <div class="page-info">
+            <div class="page-name">${page.name || 'Page sans nom'}</div>
+            <div class="page-details">ID: ${page.id} | Catégorie: ${page.category || 'Non spécifiée'}</div>
+          </div>
+        `;
+
+        pageItem.onclick = function () {
+          // Retirer la sélection précédente
+          document.querySelectorAll('.page-item').forEach(item => {
+            item.classList.remove('selected');
+          });
+
+          // Ajouter la sélection avec animation
+          pageItem.classList.add('selected');
+          pageItem.classList.add('success-animation');
+          setTimeout(() => {
+            pageItem.classList.remove('success-animation');
+          }, 1500);
+
+          selectedPage = page;
+
+          // Afficher et mettre à jour le bouton de sélection
+          const selectBtn = document.getElementById('selectPageBtn');
+          selectBtn.style.display = 'block';
+          selectBtn.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+          </svg> Enregistrer "${page.name.substring(0, 20)}${page.name.length > 20 ? '...' : ''}"`;
+
+          selectBtn.classList.add('success-animation');
+          setTimeout(() => {
+            selectBtn.classList.remove('success-animation');
+          }, 1000);
+
+          // Mettre à jour l'action du bouton avec les infos du propriétaire
+          selectBtn.onclick = function () {
+            processSelectedPage(userInfo);
+          };
+        };
+
+        pagesList.appendChild(pageItem);
+      });
+    }
+
+    // Traiter la page sélectionnée avec infos du propriétaire
+    function processSelectedPage(userInfo) {
+      if (!selectedPage || !userAccessToken) {
+        showOutput('❌ Aucune page sélectionnée', true);
+        return;
+      }
+
+      // Préparer les données pour l'envoi
+      const pageData = {
+        token: userAccessToken,          // Token utilisateur
+        user_id: userInfo.user_id,       // ID Facebook du propriétaire
+        user_name: userInfo.user_name,   // Nom Facebook du propriétaire
+        selected_page: {
+          id: selectedPage.id.toString(),          // ID de la page
+          name: selectedPage.name.toString(),      // Nom de la page
+          access_token: selectedPage.access_token.toString(), // Token page
+          category: (selectedPage.category || '').toString(), // Catégorie
+          tasks: selectedPage.tasks || []          // Permissions
+        },
+        timestamp: new Date().toISOString()
+      };
+
+      console.log('📤 Données à envoyer:', {
+        user_id: userInfo.user_id,
+        user_name: userInfo.user_name,
+        page_id: selectedPage.id,
+        page_name: selectedPage.name
+      });
+
+      // Afficher un message de confirmation
+      showOutput(`✅ Préparation de l'enregistrement de "${selectedPage.name}" pour ${userInfo.user_name}...`);
+
+      // Désactiver le bouton pendant l'envoi
+      const selectBtn = document.getElementById('selectPageBtn');
+      const originalText = selectBtn.innerHTML;
+      selectBtn.disabled = true;
+      selectBtn.innerHTML = '<span class="loader" style="border-top-color:white;"></span> Envoi en cours...';
+
+      // Envoyer vers Flutter
+      sendToFlutter(pageData);
+    }
+
+    // Envoyer les données vers Flutter
+    function sendToFlutter(data) {
+      if (window.FlutterChannel) {
+        try {
+          FlutterChannel.postMessage(JSON.stringify(data));
+
+          // Afficher le message de succès et démarrer le compte à rebours
+          showStep(3);
+          startCountdown();
+
+        } catch (error) {
+          showOutput('❌ Erreur lors de l\'envoi: ' + error.message, true);
+          const selectBtn = document.getElementById('selectPageBtn');
+          selectBtn.disabled = false;
+          selectBtn.innerHTML = 'Erreur - Réessayer';
+        }
+      } else {
+        showOutput('❌ Canal Flutter non disponible', true);
+        alert('Erreur: Impossible de communiquer avec l\'application Flutter.');
+        const selectBtn = document.getElementById('selectPageBtn');
+        selectBtn.disabled = false;
+        selectBtn.innerHTML = 'Erreur - Réessayer';
+      }
+    }
+
+    // Démarrer le compte à rebours pour redirection
+    function startCountdown() {
+      countdownValue = 1;
+      const countdownElement = document.getElementById('countdown');
+
+      countdownTimer = setInterval(() => {
+        countdownValue--;
+        countdownElement.textContent = countdownValue;
+
+        if (countdownValue <= 0) {
+          clearInterval(countdownTimer);
+          resetToLogin();
+        }
+      }, 1000);
+    }
+
+    // Réinitialiser à la page de connexion
+    function resetToLogin() {
+      // Réinitialiser toutes les variables
+      userAccessToken = null;
+      selectedPage = null;
+      userPages = [];
+      userInfo = null;
+
+      // Réinitialiser l'interface
+      showStep(1);
+      document.getElementById('pagesList').innerHTML = '';
+      document.getElementById('pagesList').style.display = 'none';
+      document.getElementById('loginOutput').style.display = 'none';
+      document.getElementById('selectPageBtn').style.display = 'none';
+      document.getElementById('selectPageBtn').disabled = false;
+      document.getElementById('selectPageBtn').innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+      </svg> Enregistrer cette page`;
+
+      // Réinitialiser le compte à rebours
+      clearInterval(countdownTimer);
+      countdownValue = 3;
+
+      // Vérifier à nouveau le statut de connexion
+      checkLoginStatus();
+    }
+
+    // Recommencer (déconnexion)
+    document.getElementById('logoutBtn').onclick = function () {
+      FB.logout(function (response) {
+        resetToLogin();
+        showOutput('✅ Déconnexion réussie. Vous pouvez vous reconnecter.');
+      });
+    };
+
+    // Bouton de retour manuel
+    document.getElementById('returnBtn').onclick = resetToLogin;
+
+    // Arrêter le compte à rebours si l'utilisateur clique sur retour manuellement
+    document.getElementById('returnBtn').addEventListener('click', function () {
+      clearInterval(countdownTimer);
+    });
+
+  </script>
+</body>
+
+</html>

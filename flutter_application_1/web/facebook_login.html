@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Facebook Login</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f0f2f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      padding: 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      padding: 30px;
+      border-radius: 14px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #1877f2;
+      font-size: 26px;
+    }
+
+    .btn {
+      width: 100%;
+      background: #1877f2;
+      color: #fff;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 18px;
+      border: none;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: 0.2s;
+    }
+
+    .btn:hover {
+      background: #145bcc;
+    }
+
+    .output {
+      margin-top: 20px;
+      background: #f7f7f7;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      word-wrap: break-word;
+      display: none;
+    }
+
+    @media (max-width: 500px) {
+      .container {
+        padding: 20px;
+      }
+      h2 {
+        font-size: 22px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h2>Connexion Facebook</h2>
+
+    <button id="fbLoginBtn" class="btn">Se connecter avec Facebook</button>
+
+    <div id="output" class="output"></div>
+  </div>
+
+  <!-- Facebook SDK -->
+  <script>
+    window.fbAsyncInit = function () {
+      FB.init({
+        appId: "4539100449668334",
+        cookie: true,
+        xfbml: true,
+        version: "v20.0"
+      });
+    };
+
+    (function (d, s, id) {
+      var js, fjs = d.getElementsByTagName(s)[0];
+      if (d.getElementById(id)) return;
+      js = d.createElement(s);
+      js.id = id;
+      js.src = "https://connect.facebook.net/fr_FR/sdk.js";
+      fjs.parentNode.insertBefore(js, fjs);
+    })(document, "script", "facebook-jssdk");
+
+
+    // -------- LOGIN + PAGES + ENVOI A FLUTTER -------
+    document.getElementById("fbLoginBtn").onclick = function () {
+      FB.login(
+        function (response) {
+          if (response.authResponse) {
+            const token = response.authResponse.accessToken;
+
+            // affichage
+            showOutput("Token obtenu : " + token);
+
+            // retour vers Flutter
+            sendToFlutter({ token: token });
+
+            // récupérer pages Facebook
+            FB.api("/me/accounts", function (res) {
+              showOutput("Pages trouvées : " + JSON.stringify(res.data));
+
+              // envoyer à Flutter
+              sendToFlutter({ pages: res.data });
+            });
+          }
+        },
+        {
+          scope:
+            "pages_show_list,pages_read_engagement,pages_manage_metadata,business_management"
+        }
+      );
+    };
+
+    function sendToFlutter(data) {
+      if (window.FlutterChannel) {
+        FlutterChannel.postMessage(JSON.stringify(data));
+      }
+    }
+
+    function showOutput(text) {
+      const box = document.getElementById("output");
+      box.style.display = "block";
+      box.innerText = text;
+    }
+  </script>
+</body>
+</html>
